@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Projet : Pimp My Font  ·  Version : 0.6.1 (compte et synchronisation)  ·  Date : 25/11/2026
+  Projet : Pimp My Font  ·  Version : 0.7.0 (compte et synchronisation)  ·  Date : 25/11/2026
   Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
   Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
   Paliers 1 à 3 : atelier, versions, historique, corbeille, aperçu, lissage, recadrage auto, export TTF.
@@ -132,6 +132,19 @@ body.en-edition .nav,body.en-edition .pied{display:none}
 .elt img{height:36px;background:#f3f1ec;border-radius:6px}
 .elt .info{flex:1 1 200px}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+/* v0.7.0 : sur téléphone, l’en-tête et le menu tiennent chacun sur une ligne, pour laisser la place au contenu */
+@media (max-width:640px){
+  .haut{padding:.3rem .6rem .5rem;gap:.3rem}
+  .logo-svg{height:56px}
+  #nom-courant{display:none}   /* le nom de la police s’affiche dans la ligne d’étape */
+  .haut .btn{padding:.35rem .6rem}
+  .nav{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding:.4rem .6rem;-webkit-overflow-scrolling:touch}
+  .nav button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+}
+#essentiel{line-height:1.4}
+@supports (padding:max(0px)){
+  .haut,.nav,main{padding-left:max(.6rem,env(safe-area-inset-left));padding-right:max(.6rem,env(safe-area-inset-right))}
+}
 </style>
 </head>
 <body>
@@ -240,11 +253,11 @@ body.en-edition .nav,body.en-edition .pied{display:none}
 </header>
 
 <nav class="nav" aria-label="Navigation principale">
-  <button class="btn sec" data-aller="accueil">1 · Mes polices</button>
-  <button class="btn sec" data-aller="atelier">2 · Atelier ✏</button>
-  <button class="btn sec" data-aller="papier">2 · Papier 🖨</button>
+  <button class="btn sec" data-aller="accueil">1 · Polices</button>
+  <button class="btn sec" data-aller="atelier">2 · Dessiner ✏</button>
+  <button class="btn sec" data-aller="papier">2 · Fiche papier 🖨</button>
   <button class="btn sec" data-aller="apercu">3 · Aperçu</button>
-  <button class="btn sec" data-aller="export">4 · Sauvegarde</button>
+  <button class="btn sec" data-aller="export">4 · Ma police ⬇</button>
   <button class="btn sec" data-aller="histo">Historique</button>
   <button class="btn sec" data-aller="compte">👤 Compte</button>
   <button class="btn sec" data-aller="aide">Aide</button>
@@ -338,6 +351,7 @@ body.en-edition .nav,body.en-edition .pied{display:none}
       <div class="carte">
         <p id="couverture-txt" style="margin:0 0 .4rem"></p>
         <progress id="couverture" max="100" value="0" aria-label="Lettres dessinées"></progress>
+        <p id="essentiel" class="discret" style="margin:.5rem 0 0"></p>
       </div>
       <div id="grille-groupes"></div>
     </div>
@@ -436,26 +450,27 @@ body.en-edition .nav,body.en-edition .pied{display:none}
 
   <!-- Écran : Sauvegarde (export / import / effacer) -->
   <section id="ecran-export" data-ecran="export" hidden>
-    <h2 tabindex="-1">Sauvegarde</h2>
+    <h2 tabindex="-1">Ma police et sauvegarde</h2>
     <div class="carte">
-      <h3 style="margin-top:0">Ma sauvegarde (fichier JSON)</h3>
-      <p class="discret">Contient toutes tes polices. L’import ajoute des polices : il n’écrase rien.</p>
-      <div class="rang">
-        <button class="btn" id="btn-exporter">Exporter</button>
-        <button class="btn sec" id="btn-importer">Importer</button>
-        <input type="file" id="fic-import" accept="application/json,.json" hidden>
-      </div>
-      <p id="derniere-export" class="discret"></p>
-    </div>
-    <div class="carte">
-      <h3 style="margin-top:0">Export de la police (.ttf)</h3>
+      <h3 style="margin-top:0">Ma police (.ttf)</h3>
       <p id="ex-resume" class="discret"></p>
       <div class="rang">
         <label for="ex-jeu">Jeu de versions</label><select id="ex-jeu"></select>
         <button class="btn" id="btn-ttf">Exporter la police (.ttf)</button>
       </div>
       <p id="ex-etat" class="discret" aria-live="polite"></p>
+      <details id="ex-install"><summary>Comment installer ma police ?</summary><ul id="ex-install-liste"></ul></details>
       <p class="discret">Les versions d’une même lettre deviennent des polices séparées (jeu 1, jeu 2…). Réglages (lissage, approche, recadrage) : onglet Aperçu.</p>
+    </div>
+    <div class="carte">
+      <h3 style="margin-top:0">Sauvegarde de mes polices (fichier JSON)</h3>
+      <p class="discret">Pour garder une copie ou changer d’appareil sans compte. Contient toutes tes polices. L’import ajoute des polices : il n’écrase rien.</p>
+      <div class="rang">
+        <button class="btn" id="btn-exporter">Exporter</button>
+        <button class="btn sec" id="btn-importer">Importer</button>
+        <input type="file" id="fic-import" accept="application/json,.json" hidden>
+      </div>
+      <p id="derniere-export" class="discret"></p>
     </div>
     <div class="carte">
       <h3 style="margin-top:0">Tout effacer</h3>
@@ -502,7 +517,7 @@ body.en-edition .nav,body.en-edition .pied{display:none}
   <section id="ecran-apropos" data-ecran="apropos" hidden>
     <h2 tabindex="-1">À propos</h2>
     <div class="carte"><ul id="apropos-liste"></ul><p id="apropos-stock" class="discret"></p>
-      <p class="discret">Version 0.6.1</p>
+      <p class="discret">Version 0.7.0</p>
       <div class="rang"><button class="btn sec btn-chercher-maj" type="button">🔄 Rechercher les mises à jour</button></div>
       <p class="discret maj-etat" aria-live="polite"></p>
       <button class="btn" id="btn-installer">Installer l’appli</button></div>
@@ -856,7 +871,7 @@ function miniature(p) {
 function construireGrille() {
   const zone = $("#grille-groupes"); vider(zone);
   JEU.forEach((groupe) => {
-    zone.append(el("h3", { texte: groupe.titre }));
+    zone.append(el("h3", { texte: groupe.titre, "data-g": groupe.titre }));
     const gr = el("div", { classe: "grille", role: "group", "aria-label": groupe.titre });
     groupe.chars.forEach((c) => {
       const cv = el("canvas", { "aria-hidden": "true" });
@@ -888,6 +903,14 @@ function majCouverture() {
   const n = nbFaits(etat.courant);
   $("#couverture-txt").textContent = n + " caractère(s) dessiné(s) sur " + CHARS.length;
   $("#couverture").value = Math.round(n / CHARS.length * 100);
+  /* compteur par groupe (ex. « Minuscules (12/26) ») */
+  JEU.forEach((g, i) => {
+    const h = document.querySelectorAll("#grille-groupes h3[data-g]")[i]; if (!h) return;
+    h.textContent = g.titre + " (" + g.chars.filter((c) => versionsUtiles(etat.courant.glyphes[c]).length).length + "/" + g.chars.length + ")";
+  });
+  /* l’essentiel d’une première police : a-z, A-Z, 0-9 */
+  const ess = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split(""), ok = ess.filter((c) => versionsUtiles(etat.courant.glyphes[c]).length).length;
+  $("#essentiel").textContent = ok >= ess.length ? "Tu as l’essentiel : tu peux passer à l’aperçu, puis exporter." : "Pour une première police utilisable : les lettres a–z, A–Z et les chiffres (" + ok + "/" + ess.length + "). Le reste peut attendre ; les lettres non dessinées s’affichent dans une autre police.";
 }
 
 /* ===== SECTION : Moteur de police (recadrage, lissage, contours, fichier TTF) ===== */
@@ -1277,8 +1300,8 @@ function majExport() {
   for (let k = 1; k <= nb; k++) sel.append(el("option", { value: String(k), texte: "Jeu " + k }));
   if (nb > 1) sel.append(el("option", { value: "tous", texte: "Tous les jeux (fichier ZIP)" }));
   sel.disabled = false; btn.disabled = faits === 0;
-  info.textContent = faits + " caractère(s) dessiné(s) sur " + CHARS.length + ". " + (manque.length ? "Pas encore dessinés : " + manque.join(" ") + ". " : "Tout est dessiné. ") +
-    "Réglages : lissage " + rg.lissage + ", approche " + rg.approche + (rg.recadrage ? ", recadrage automatique" : ", sans recadrage") + (rg.angles ? ", angles vifs gardés." : ".");
+  info.textContent = (faits === 0 ? "Dessine d’abord au moins une lettre pour pouvoir exporter. " : "") + faits + " caractère(s) dessiné(s) sur " + CHARS.length + ". " + (manque.length ? "Pas encore dessinés : " + manque.slice(0, 12).join(" ") + (manque.length > 12 ? " … (+" + (manque.length - 12) + " autres)" : "") + ". Ils s’afficheront dans la police par défaut du logiciel. " : "Tout est dessiné. ") +
+    "Lissage, espacement et recadrage se règlent dans l’onglet Aperçu.";
 }
 async function exporterPolice() {
   const p = etat.courant; if (!p) return;
@@ -1293,8 +1316,8 @@ async function exporterPolice() {
     }
     if (fichiers.length === 1) telecharger(new Blob([fichiers[0].octets], { type: "font/ttf" }), fichiers[0].nom);
     else telecharger(ecrireZip(fichiers), slug(p.nom) + "-polices.zip");
-    etatEl.textContent = "Police exportée (" + nbCar + " caractères par jeu). Ouvre le fichier .ttf pour l’installer (voir l’onglet Aide).";
-    annoncer("Police exportée.");
+    etatEl.textContent = "Police exportée (" + nbCar + " caractères par jeu). Dernière étape : installe-la (explications juste en dessous).";
+    annoncer("Police exportée."); { const det = $("#ex-install"); if (det) det.open = true; }
   } catch (e) { etatEl.textContent = "L’export a échoué. Recommence ou réduis le nombre de caractères."; }
   btn.disabled = false;
 }
@@ -1690,7 +1713,7 @@ function dessinerApercu() {
 /* ===== SECTION : Accueil (liste des polices) ===== */
 async function afficherAccueil() {
   const zone = $("#liste-polices"); vider(zone); majAccueilCompte();
-  if (!etat.projets.length) zone.append(el("p", { classe: "carte", texte: "Aucune police pour l’instant. Touche « Nouvelle police » pour commencer." }));
+  if (!etat.projets.length) zone.append(el("p", { classe: "carte", texte: "Aucune police pour l’instant. Choisis « Version numérique » ou « Version papier » ci-dessus." }));
   etat.projets.forEach((p) => {
     const n = nbFaits(p);
     const carte = el("div", { classe: "carte" }, [
@@ -1849,6 +1872,7 @@ function remplirTextes() {
   const gl = $("#aide-gloss"); vider(gl);
   (peda.glossaire || []).forEach((g) => { gl.append(el("dt", { texte: g.mot, style: "font-weight:700" })); gl.append(el("dd", { texte: g.def })); });
   remplirListe("#aide-install", peda.installation);
+  remplirListe("#ex-install-liste", peda.installation);
   remplirListe("#apropos-liste", peda.apropos);
   remplirListe("#confid-liste", peda.confidentialite);
   document.querySelectorAll("[data-info]").forEach((b) => { const t = peda.infobulles && peda.infobulles[b.dataset.info]; if (t) b.title = t; });
@@ -1858,15 +1882,15 @@ function remplirTextes() {
 
 /* ===== SECTION : Navigation, thème, taille du texte ===== */
 /* Fil de progression : 1 Mes polices → 2 Écrire (atelier ou papier) → 3 Aperçu → 4 Sauvegarde. */
-const ETAPES = { accueil: [1, "crée une nouvelle police, ou ouvre une police existante."], papier: [2, "écris tes lettres sur la fiche, puis importe la photo."], atelier: [2, "trace ou retouche tes lettres à la main."], apercu: [3, "vérifie ton texte et règle l’espacement."], export: [4, "exporte ta police (.ttf) et garde une sauvegarde."] };
-function majEtape(nom) { const e = ETAPES[nom], t = $("#etape-txt"); t.hidden = !e; if (e) t.textContent = "Étape " + e[0] + " sur 4 : " + e[1]; }
+const ETAPES = { accueil: [1, "crée une nouvelle police, ou ouvre une police existante."], papier: [2, "écris tes lettres sur la fiche, puis importe la photo."], atelier: [2, "trace ou retouche tes lettres à la main."], apercu: [3, "vérifie ton texte et règle l’espacement."], export: [4, "télécharge ta police (.ttf) et installe-la."] };
+function majEtape(nom) { const e = ETAPES[nom], t = $("#etape-txt"); t.hidden = !e; if (e) t.textContent = "Étape " + e[0] + " sur 4 : " + e[1] + (etat.courant && nom !== "accueil" ? " (police : " + etat.courant.nom + ")" : ""); }
 function aller(nom) {
   if (nom === "atelier" && !etat.courant) { annoncer("Ouvre d’abord une police dans « Mes polices »."); nom = "accueil"; }
   if (nom === "papier" && !etat.courant) { annoncer("Ouvre d’abord une police dans « Mes polices »."); nom = "accueil"; }
   if (nom === "apercu" && !etat.courant) { annoncer("Ouvre d’abord une police dans « Mes polices »."); nom = "accueil"; }
   if (ed.car && nom !== "atelier") { document.body.classList.remove("en-edition"); sortirEditeur(true); }
   document.querySelectorAll("[data-ecran]").forEach((s) => { s.hidden = s.dataset.ecran !== nom; });
-  document.querySelectorAll(".nav [data-aller]").forEach((b) => { if (b.dataset.aller === nom) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll(".nav [data-aller]").forEach((b) => { if (b.dataset.aller === nom) { b.setAttribute("aria-current", "page"); try { b.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) { /* anciens navigateurs : sans effet */ } } else b.removeAttribute("aria-current"); });
   if (nom === "accueil") afficherAccueil();
   if (nom === "atelier" && etat.courant.reglages.epais) { ed.epais = etat.courant.reglages.epais; $("#ed-epais").value = String(ed.epais); }   /* le stylo reprend l’épaisseur de la police (mesurée sur le papier) */
   if (nom === "atelier") { if (!ed.car) { $("#vue-grille").hidden = false; $("#vue-editeur").hidden = true; construireGrille(); } }
@@ -2562,7 +2586,7 @@ function enregistrerSW() {
   $("#btn-maj").addEventListener("click", () => { rechargeVoulu = true; if (majSW) majSW.postMessage("activer"); else location.reload(); });
 }
 
-/* ===== SECTION : Compte, chiffrement de bout en bout et synchronisation (v0.6.1) =====
+/* ===== SECTION : Compte, chiffrement de bout en bout et synchronisation (v0.7.0) =====
    Projet : Pimp My Font  ·  Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
    Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
    Adapté du bloc « Compte » et du module de chiffrement de l’appli Fiches (même méthode) :
@@ -3167,7 +3191,7 @@ async function supprimerCompte() {
 function majAccueilCompte() {
   const n = $("#sync-accueil"); if (!n) return;
   if (!Api.configure()) { n.textContent = ""; return; }
-  n.textContent = Api.uid() ? (Sync.message || (Compte.etat === "verrouille" ? "Compte : saisis ton mot de passe ou ton code pour ouvrir tes polices (onglet Compte)." : "")) : "Astuce : crée un compte (onglet Compte) pour retrouver tes polices sur ton téléphone et ton ordinateur.";
+  n.textContent = Api.uid() ? (Sync.message || (Compte.etat === "verrouille" ? "Compte : saisis ton mot de passe ou ton code pour ouvrir tes polices (onglet Compte)." : "")) : (etat.projets.length ? "Astuce : crée un compte (onglet Compte) pour retrouver tes polices sur ton téléphone et ton ordinateur." : "");
 }
 
 /* Démarrage : restaure la session, ouvre la clé et lance une première synchronisation sans bloquer l’appli. */
@@ -3188,7 +3212,7 @@ async function initCompte() {
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (Compte.etat === "horsligne") initCompte().then(() => { majAccueilCompte(); }); else synchroniser(); } });
 window.addEventListener("online", () => { if (Compte.etat === "horsligne") initCompte().then(majAccueilCompte); else synchroniser(); });
 
-const VERSION_APPLI = "0.6.1";
+const VERSION_APPLI = "0.7.0";
 /* ===== SECTION : Recherche de mises à jour (bouton + contrôle automatique quotidien) ===== */
 const JOUR_MS = 86400000;   /* 24 h */
 let regSW = null;
